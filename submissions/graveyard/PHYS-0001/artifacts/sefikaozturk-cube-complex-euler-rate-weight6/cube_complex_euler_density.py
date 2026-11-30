@@ -50,6 +50,21 @@ if __name__ == '__main__':
         r = best[('rate', t)]
         print(f"every square in >= {t} cubes, X-weight <= {wmax}: max kappa_w = {m} ({float(m):+.4f}); "
               f"max Euler rate density 8*kappa_w/deg = {r} ({float(r):+.4f})")
+    # Global bound on the Euler rate chi/#squares = 8(1 + sum_w kappa_w) / sum_w deg(w) over every nerve whose squares
+    # all lie in >= 3 cubes (so every non-isolated vertex has degree >= 4), using the per-degree maxima c(d):
+    c = {d: best[(3, d)] for d in range(4, wmax + 1) if (3, d) in best}
+    print("per-degree max kappa_w (every square in >= 3 cubes):", {d: str(v) for d, v in c.items()})
+    top = F(-10)
+    for f0 in range(5, 31):                         # f0 > 30: rate <= 8 / (4 f0) < 0.067 because every kappa_w < 0
+        degs = [d for d in c if d <= f0 - 1]
+        def rec(i, left, num, den):
+            global top
+            if i == len(degs):
+                if left == 0 and den > 0: top = max(top, 8 * (1 + num) / den)
+                return
+            for m in range(left + 1): rec(i + 1, left - m, num + m * c[degs[i]], den + m * degs[i])
+        rec(0, f0, F(0), 0)
+    print(f"max Euler rate over all nerves with every square in >= 3 cubes, X-weight <= {wmax}: {top} ({float(top):.4f})")
     two_k4 = [(a, b) for blk in (range(4), range(4, 8)) for a, b in itertools.combinations(blk, 2)]
     k, deg = kappa_w(8, two_k4)
     print(f"X-weight 8, link = two disjoint K4 (every square in 3 cubes): kappa_w = {k} ({float(k):+.4f}) > 0")
